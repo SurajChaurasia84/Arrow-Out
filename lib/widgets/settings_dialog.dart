@@ -72,18 +72,10 @@ class SettingsDialog extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Container(
+                  Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: const Color(0xFFB5C7EE),
-                        width: 1.5,
-                      ),
+                      horizontal: 8,
+                      vertical: 6,
                     ),
                     child: Row(
                       children: [
@@ -100,7 +92,7 @@ class SettingsDialog extends StatelessWidget {
                             'Sound Effects',
                             style: GoogleFonts.fredoka(
                               color: AppColors.navy,
-                              fontSize: 17,
+                              fontSize: 18,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

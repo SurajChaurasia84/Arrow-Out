@@ -547,7 +547,7 @@ class _PlayLevelSpriteButtonState extends State<_PlayLevelSpriteButton> {
               // ),
               const SizedBox(width: 10),
               Text(
-                'PLAY  LEVEL ${widget.level}',
+                'PLAY LEVEL ${widget.level}',
                 style: GoogleFonts.luckiestGuy(
                   color: Colors.white,
                   fontSize: 23,

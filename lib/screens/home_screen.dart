@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   late final ScrollController _scrollController;
   late final AnimationController _pulseController;
-  bool _initialScrolled = false;
+  int? _lastScrolledLevel;
 
   @override
   void initState() {
@@ -35,21 +35,28 @@ class _HomeScreenState extends State<HomeScreen>
     )..repeat(reverse: true);
 
     widget.progressStore.addListener(_onProgressChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+    if (widget.progressStore.isLoaded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+    }
   }
 
   void _onProgressChanged() {
-    if (!_initialScrolled) {
-      _scrollToCurrent(animate: false);
+    if (!mounted) return;
+    setState(() {});
+    final level = widget.progressStore.currentLevel;
+    if (widget.progressStore.isLoaded && _lastScrolledLevel != level) {
+      final shouldAnimate = _lastScrolledLevel != null;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _scrollToCurrent(animate: shouldAnimate),
+      );
     }
-    if (mounted) setState(() {});
   }
 
   void _scrollToCurrent({bool animate = false}) {
-    if (!_scrollController.hasClients) return;
-    _initialScrolled = true;
-    final currentIdx = (widget.progressStore.currentLevel - 1)
-        .clamp(0, _totalDisplayLevels - 1);
+    if (!mounted || !_scrollController.hasClients) return;
+    final level = widget.progressStore.currentLevel;
+    _lastScrolledLevel = level;
+    final currentIdx = (level - 1).clamp(0, _totalDisplayLevels - 1);
     final viewportH = _scrollController.position.viewportDimension;
     final targetOffset = (currentIdx * _itemExtent - viewportH * 0.42)
         .clamp(0.0, _scrollController.position.maxScrollExtent);
@@ -117,7 +124,6 @@ class _HomeScreenState extends State<HomeScreen>
             children: [
               Column(
                 children: [
-                  _buildHeader(currentLevel),
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
@@ -191,87 +197,6 @@ class _HomeScreenState extends State<HomeScreen>
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(int currentLevel) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardEdge, width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.navy.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset(
-                'assets/play_store_light_512.png',
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Text(
-            'Arrow Out',
-            style: TextStyle(
-              color: AppColors.navy,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: () => _scrollToCurrent(animate: true),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.cardEdge, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.navy.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.flag_rounded,
-                    color: AppColors.orange,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Lvl $currentLevel',
-                    style: const TextStyle(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

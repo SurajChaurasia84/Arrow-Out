@@ -194,14 +194,15 @@ class _LevelMapScreenState extends State<LevelMapScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 34,
+                      Image.asset(
+                        'assets/ui/s1_76_67x77.png',
+                        width: 28,
+                        height: 28,
+                        fit: BoxFit.contain,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       Text(
-                        'PLAY  LEVEL $currentLevel',
+                        'PLAY LEVEL $currentLevel',
                         style: GoogleFonts.luckiestGuy(
                           color: Colors.white,
                           fontSize: 22,

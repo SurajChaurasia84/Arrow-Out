@@ -18,8 +18,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('PLAY'), findsOneWidget);
-    expect(find.text('SHOP'), findsOneWidget);
-    expect(find.text('SPIN'), findsOneWidget);
+    expect(find.text('RATE US'), findsOneWidget);
+    expect(find.text('PRIVACY'), findsOneWidget);
     expect(find.text('SHARE'), findsOneWidget);
 
     await tester.tap(find.text('PLAY'));
@@ -30,23 +30,17 @@ void main() {
 
     await tester.tap(find.text('PLAY  LEVEL 1'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('LEVEL 1'), findsOneWidget);
     expect(find.text('HINT'), findsOneWidget);
 
     // Back button on GameScreen shows mistouch confirmation dialog.
-    await tester.tap(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Image &&
-            w.image is AssetImage &&
-            (w.image as AssetImage).assetName == 'assets/ui/s1_76_67x77.png',
-      ),
-    );
+    await tester.tap(find.byKey(const Key('game_back_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('LEAVE LEVEL?'), findsOneWidget);
+    expect(find.text('GO BACK?'), findsOneWidget);
     await tester.tap(find.text('STAY'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
@@ -66,5 +60,20 @@ void main() {
 
     expect(find.text('PLAY  LEVEL 25'), findsOneWidget);
     expect(find.text('25'), findsOneWidget);
+  });
+
+  testWidgets('Sound setting persists across ProgressStore reloads',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ProgressStore();
+    await store.load();
+    expect(store.soundEnabled, isTrue);
+
+    await store.setSoundEnabled(false);
+    expect(store.soundEnabled, isFalse);
+
+    final reloaded = ProgressStore();
+    await reloaded.load();
+    expect(reloaded.soundEnabled, isFalse);
   });
 }

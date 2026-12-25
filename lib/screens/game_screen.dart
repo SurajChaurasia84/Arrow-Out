@@ -11,6 +11,7 @@ import '../game/board_logic.dart';
 import '../game/board_painter.dart';
 import '../game/generator.dart';
 import '../game/models.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/game_3d_button.dart';
 import '../widgets/game_dialogs.dart';
 
@@ -249,12 +250,35 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _hintController.repeat();
   }
 
+  Future<void> _confirmAndLeave() async {
+    if (_finished) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    final leave = await ConfirmGuardDialog.show(
+      context,
+      title: 'GO BACK?',
+      message: 'Your current level progress will be lost.',
+      confirmLabel: 'LEAVE',
+    );
+    if (leave && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final allowZoom = _levelData.rows >= 9 || _levelData.cols >= 9;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _confirmAndLeave();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -337,6 +361,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -353,7 +378,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             padding: const EdgeInsets.all(10),
             gradientColors: const [Color(0xFFFFFFFF), Color(0xFFE4ECFF)],
             shadowColor: const Color(0xFFB5C7EE),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: _confirmAndLeave,
             child: Image.asset(
               'assets/ui/s1_76_67x77.png',
               fit: BoxFit.contain,

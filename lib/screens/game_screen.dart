@@ -29,6 +29,7 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late int _levelNumber;
+  int _variant = DateTime.now().microsecondsSinceEpoch & 0x7FFFFFFF;
   late LevelData _levelData;
   late List<ArrowPiece> _activeArrows;
   int _hearts = 3;
@@ -62,9 +63,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _loadLevel(widget.initialLevel);
   }
 
-  void _loadLevel(int level) {
+  void _loadLevel(int level, {bool newVariant = false}) {
+    if (newVariant) {
+      _variant = (_variant + 1) & 0x7FFFFFFF;
+      if (_variant == 0) _variant = 1;
+    }
     _levelNumber = level;
-    _levelData = LevelGenerator.generate(level);
+    _levelData = LevelGenerator.generate(level, variant: _variant);
     _activeArrows = List<ArrowPiece>.from(_levelData.arrows);
     _hearts = 3;
     _hintArrowId = null;
@@ -185,7 +190,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         stars: stars,
         onNextLevel: () {
           Navigator.of(dialogCtx).pop();
-          _loadLevel(_levelNumber + 1);
+          _loadLevel(_levelNumber + 1, newVariant: true);
         },
         onHome: () {
           Navigator.of(dialogCtx).pop();
@@ -210,7 +215,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         levelNumber: _levelNumber,
         onRetry: () {
           Navigator.of(dialogCtx).pop();
-          _loadLevel(_levelNumber);
+          _loadLevel(_levelNumber, newVariant: true);
         },
         onHome: () {
           Navigator.of(dialogCtx).pop();
@@ -376,7 +381,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             borderRadius: 16,
             depth: 4,
             padding: const EdgeInsets.all(10),
-            onPressed: () => _loadLevel(_levelNumber),
+            onPressed: () => _loadLevel(_levelNumber, newVariant: true),
             child: const Icon(
               Icons.refresh_rounded,
               color: AppColors.navy,

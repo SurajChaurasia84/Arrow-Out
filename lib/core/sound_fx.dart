@@ -5,10 +5,12 @@ class SoundFx {
 
   static final SoundFx instance = SoundFx._();
 
+  bool enabled = true;
   AudioPlayer? _sfxPlayer;
   AudioPlayer? _eventPlayer;
 
   Future<void> _play(AudioPlayer Function() getPlayer, String assetPath) async {
+    if (!enabled) return;
     try {
       final player = getPlayer();
       await player.stop();

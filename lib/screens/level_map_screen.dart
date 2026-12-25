@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/progress_store.dart';
 import '../core/theme.dart';
 import '../widgets/game_3d_button.dart';
+import '../widgets/sunburst_painter.dart';
 import 'game_screen.dart';
 
 class LevelMapScreen extends StatefulWidget {
@@ -19,7 +20,7 @@ class LevelMapScreen extends StatefulWidget {
 
 class _LevelMapScreenState extends State<LevelMapScreen>
     with SingleTickerProviderStateMixin {
-  static const double _itemExtent = 122.0;
+  static const double _itemExtent = 132.0;
   static const int _totalDisplayLevels = 1000;
 
   late final ScrollController _scrollController;
@@ -118,110 +119,107 @@ class _LevelMapScreenState extends State<LevelMapScreen>
     final currentLevel = widget.progressStore.currentLevel;
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final maxAmp = math.min(constraints.maxWidth * 0.28, 105.0);
-
-                  return ListView.builder(
-                    controller: _scrollController,
-                    reverse: true,
-                    padding: const EdgeInsets.only(top: 72, bottom: 118),
-                    itemExtent: _itemExtent,
-                    itemCount: _totalDisplayLevels,
-                    itemBuilder: (context, index) {
-                      final level = index + 1;
-                      final xCenter = constraints.maxWidth / 2;
-                      final xThis = xCenter + _xOffsetFactor(index) * maxAmp;
-                      final xNext =
-                          xCenter + _xOffsetFactor(index + 1) * maxAmp;
-
-                      return _LevelPathRow(
-                        level: level,
-                        isLast: index == _totalDisplayLevels - 1,
-                        xThis: xThis,
-                        xNext: xNext,
-                        rowHeight: _itemExtent,
-                        currentLevel: currentLevel,
-                        stars: widget.progressStore.starsFor(level),
-                        pulseAnimation: _pulseController,
-                        onTap: () => _openLevel(level),
-                      );
-                    },
-                  );
-                },
-              ),
-              Positioned(
-                left: 16,
-                top: 12,
-                child: Game3DButton(
-                  width: 50,
-                  height: 50,
-                  borderRadius: 16,
-                  depth: 4,
-                  padding: const EdgeInsets.all(10),
-                  gradientColors: const [
-                    Color(0xFFFFFFFF),
-                    Color(0xFFE4ECFF),
+      body: Stack(
+        children: [
+          // Matching HomeScreen radial blue gradient + sunburst rays
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.05),
+                  radius: 0.95,
+                  colors: [
+                    Color(0xFF7CE8FF),
+                    Color(0xFF39B5F5),
+                    Color(0xFF1D8FE1),
                   ],
-                  shadowColor: const Color(0xFFB5C7EE),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Image.asset(
-                    'assets/ui/s1_76_67x77.png',
-                    fit: BoxFit.contain,
-                  ),
+                  stops: [0.0, 0.55, 1.0],
                 ),
               ),
-              Positioned(
-                left: 24,
-                right: 24,
-                bottom: 20,
-                child: Game3DButton(
-                  height: 66,
-                  borderRadius: 24,
-                  depth: 6,
-                  padding: EdgeInsets.zero,
-                  gradientColors: const [
-                    Color(0xFF8EF022),
-                    Color(0xFF2CB500),
-                  ],
-                  shadowColor: const Color(0xFF176600),
-                  onPressed: () => _openLevel(currentLevel),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        'assets/ui/s1_76_67x77.png',
-                        width: 28,
-                        height: 28,
-                        fit: BoxFit.contain,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'PLAY LEVEL $currentLevel',
-                        style: GoogleFonts.luckiestGuy(
-                          color: Colors.white,
-                          fontSize: 22,
-                          letterSpacing: 1.2,
-                          shadows: const [
-                            Shadow(
-                              color: Color(0xFF145200),
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+              child: const RepaintBoundary(
+                child: CustomPaint(
+                  painter: SunburstPainter(rayCount: 18),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+
+          SafeArea(
+            child: Stack(
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxAmp = math.min(constraints.maxWidth * 0.28, 105.0);
+
+                    return ListView.builder(
+                      controller: _scrollController,
+                      reverse: true,
+                      padding: const EdgeInsets.only(top: 56, bottom: 118),
+                      itemExtent: _itemExtent,
+                      itemCount: _totalDisplayLevels,
+                      itemBuilder: (context, index) {
+                        final level = index + 1;
+                        final xCenter = constraints.maxWidth / 2;
+                        final xThis = xCenter + _xOffsetFactor(index) * maxAmp;
+                        final xNext =
+                            xCenter + _xOffsetFactor(index + 1) * maxAmp;
+
+                        return _LevelPathRow(
+                          level: level,
+                          isLast: index == _totalDisplayLevels - 1,
+                          xThis: xThis,
+                          xNext: xNext,
+                          rowHeight: _itemExtent,
+                          currentLevel: currentLevel,
+                          stars: widget.progressStore.starsFor(level),
+                          pulseAnimation: _pulseController,
+                          onTap: () => _openLevel(level),
+                        );
+                      },
+                    );
+                  },
+                ),
+
+                // Top-right current level jump pill
+                Positioned(
+                  right: 14,
+                  top: 10,
+                  child: Game3DButton(
+                    height: 42,
+                    borderRadius: 16,
+                    depth: 3,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    gradientColors: const [
+                      Color(0xFFFFDF38),
+                      Color(0xFFFF930F),
+                    ],
+                    shadowColor: const Color(0xFF9C4E00),
+                    onPressed: () => _scrollToCurrent(animate: true),
+                    child: Text(
+                      'LVL $currentLevel',
+                      style: GoogleFonts.fredoka(
+                        color: const Color(0xFF111B33),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom Green 3D PLAY LEVEL button using assets/ui sprite
+                Positioned(
+                  left: 28,
+                  right: 28,
+                  bottom: 18,
+                  child: _PlayLevelSpriteButton(
+                    level: currentLevel,
+                    onPressed: () => _openLevel(currentLevel),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -256,7 +254,7 @@ class _LevelPathRow extends StatelessWidget {
     final isCurrent = level == currentLevel;
     final isLocked = level > currentLevel;
 
-    final double nodeSize = isCurrent ? 78.0 : 62.0;
+    final double nodeSize = isCurrent ? 80.0 : 64.0;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -276,30 +274,50 @@ class _LevelPathRow extends StatelessWidget {
           ),
         Positioned(
           left: xThis - nodeSize / 2,
-          top: (rowHeight - nodeSize) / 2 - (isCompleted ? 6 : 0),
+          top: (rowHeight - nodeSize) / 2 - (isCompleted ? 15 : 0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (isCompleted) ...[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(3, (i) {
+                    final filled = i < stars;
+                    final isCenter = i == 1;
+                    final yOffset = isCenter ? -4.0 : 3.0;
+                    final angle = i == 0 ? -0.24 : (i == 2 ? 0.24 : 0.0);
+
+                    return Transform.translate(
+                      offset: Offset(0, yOffset),
+                      child: Transform.rotate(
+                        angle: angle,
+                        child: Icon(
+                          Icons.star_rounded,
+                          size: isCenter ? 26 : 21,
+                          color: filled
+                              ? AppColors.starGold
+                              : Colors.white.withValues(alpha: 0.45),
+                          shadows: filled
+                              ? const [
+                                  Shadow(
+                                    color: Color(0xFF8A4B00),
+                                    offset: Offset(0, 1.5),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 2),
+              ],
               _buildNode(
                 nodeSize: nodeSize,
                 isCompleted: isCompleted,
                 isCurrent: isCurrent,
                 isLocked: isLocked,
               ),
-              if (isCompleted) ...[
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(3, (i) {
-                    final filled = i < stars;
-                    return Icon(
-                      Icons.star_rounded,
-                      size: 16,
-                      color: filled ? AppColors.starGold : AppColors.starEmpty,
-                    );
-                  }),
-                ),
-              ],
             ],
           ),
         ),
@@ -313,78 +331,96 @@ class _LevelPathRow extends StatelessWidget {
     required bool isCurrent,
     required bool isLocked,
   }) {
-    final Color topColor;
-    final Color bottomColor;
+    final List<Color> gradientColors;
+    final Color shadowColor;
     final Color textColor;
 
     if (isCurrent) {
-      topColor = AppColors.orange;
-      bottomColor = AppColors.orangeDark;
+      gradientColors = const [Color(0xFFFFDF38), Color(0xFFFF7A00)];
+      shadowColor = const Color(0xFF9C3E00);
       textColor = Colors.white;
     } else if (isCompleted) {
-      topColor = AppColors.navy;
-      bottomColor = AppColors.navyDark;
+      gradientColors = const [Color(0xFF42A5FF), Color(0xFF1554D6)];
+      shadowColor = const Color(0xFF0A2E80);
       textColor = Colors.white;
     } else {
-      topColor = AppColors.lockedBg;
-      bottomColor = AppColors.lockedEdge;
-      textColor = AppColors.lockedText;
+      gradientColors = const [Color(0xFF5D89BA), Color(0xFF3A608E)];
+      shadowColor = const Color(0xFF1F3859);
+      textColor = const Color(0xFFDCE8FA);
     }
 
     final nodeBody = GestureDetector(
       onTap: isLocked ? null : onTap,
-      child: SizedBox(
+      child: Container(
         width: nodeSize,
-        height: nodeSize + 6,
+        height: nodeSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: gradientColors,
+          ),
+          border: Border.all(
+            color: isCurrent ? Colors.white : const Color(0xFF111B33),
+            width: isCurrent ? 3.5 : 2.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: shadowColor,
+              offset: const Offset(0, 5),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isLocked ? 0.18 : 0.30),
+              offset: const Offset(0, 8),
+              blurRadius: 8,
+            ),
+          ],
+        ),
         child: Stack(
-          alignment: Alignment.topCenter,
+          alignment: Alignment.center,
           children: [
+            // Glossy top highlight
             Positioned(
-              top: 6,
-              child: Container(
-                width: nodeSize,
-                height: nodeSize,
+              top: 4,
+              left: nodeSize * 0.18,
+              right: nodeSize * 0.18,
+              height: nodeSize * 0.22,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: bottomColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: bottomColor.withValues(
-                        alpha: isLocked ? 0.16 : 0.30,
-                      ),
-                      blurRadius: isCurrent ? 16 : 10,
-                      offset: const Offset(0, 6),
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.55),
+                      Colors.white.withValues(alpha: 0.05),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (isLocked)
+              Icon(
+                Icons.lock_rounded,
+                color: textColor,
+                size: 24,
+              )
+            else
+              Text(
+                '$level',
+                style: GoogleFonts.luckiestGuy(
+                  color: textColor,
+                  fontSize: isCurrent ? 27 : 21,
+                  shadows: [
+                    Shadow(
+                      color: shadowColor,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
               ),
-            ),
-            Container(
-              width: nodeSize,
-              height: nodeSize,
-              decoration: BoxDecoration(
-                color: topColor,
-                shape: BoxShape.circle,
-                border: isCurrent
-                    ? Border.all(color: Colors.white, width: 3.5)
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: isLocked
-                  ? Icon(
-                      Icons.lock_rounded,
-                      color: textColor,
-                      size: 22,
-                    )
-                  : Text(
-                      '$level',
-                      style: TextStyle(
-                        color: textColor,
-                        fontWeight: FontWeight.w900,
-                        fontSize: isCurrent ? 24 : 19,
-                      ),
-                    ),
-            ),
           ],
         ),
       ),
@@ -426,15 +462,21 @@ class _PathSegmentPainter extends CustomPainter {
       ..moveTo(p0.dx, p0.dy)
       ..cubicTo(p0.dx, midY, p1.dx, midY, p1.dx, p1.dy);
 
-    final paint = Paint()
-      ..color = unlocked
-          ? AppColors.navy.withValues(alpha: 0.28)
-          : AppColors.cardEdge
+    final borderPaint = Paint()
+      ..color = const Color(0xFF111B33).withValues(alpha: unlocked ? 0.45 : 0.22)
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 10;
+      ..strokeWidth = 14;
+    canvas.drawPath(path, borderPaint);
 
-    canvas.drawPath(path, paint);
+    final innerPaint = Paint()
+      ..color = unlocked
+          ? const Color(0xFFFFE566)
+          : Colors.white.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 8;
+    canvas.drawPath(path, innerPaint);
   }
 
   @override
@@ -443,5 +485,86 @@ class _PathSegmentPainter extends CustomPainter {
         oldDelegate.xNext != xNext ||
         oldDelegate.rowHeight != rowHeight ||
         oldDelegate.unlocked != unlocked;
+  }
+}
+
+class _PlayLevelSpriteButton extends StatefulWidget {
+  final int level;
+  final VoidCallback onPressed;
+
+  const _PlayLevelSpriteButton({
+    required this.level,
+    required this.onPressed,
+  });
+
+  @override
+  State<_PlayLevelSpriteButton> createState() => _PlayLevelSpriteButtonState();
+}
+
+class _PlayLevelSpriteButtonState extends State<_PlayLevelSpriteButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) {
+        HapticFeedback.lightImpact();
+        setState(() => _pressed = true);
+      },
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onPressed();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 95),
+        curve: Curves.easeOutBack,
+        child: Container(
+          height: 60,
+          decoration: BoxDecoration(
+            image: const DecorationImage(
+              image: AssetImage('assets/ui/s2_01_805x195.png'),
+              fit: BoxFit.fill,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.28),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Image.asset(
+              //   'assets/ui/s1_64_75x47.png',
+              //   width: 28,
+              //   height: 28,
+              //   fit: BoxFit.contain,
+              // ),
+              const SizedBox(width: 10),
+              Text(
+                'PLAY  LEVEL ${widget.level}',
+                style: GoogleFonts.luckiestGuy(
+                  color: Colors.white,
+                  fontSize: 23,
+                  letterSpacing: 1.2,
+                  shadows: const [
+                    Shadow(
+                      color: Color(0xFF0E4D00),
+                      offset: Offset(0, 2.5),
+                      blurRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

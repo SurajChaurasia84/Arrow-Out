@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/progress_store.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/game_3d_button.dart';
+import '../widgets/settings_dialog.dart';
 import '../widgets/sunburst_painter.dart';
 import 'level_map_screen.dart';
 
@@ -159,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen>
                 final h = constraints.maxHeight;
                 final isCompact = h < 690;
                 final bannerSpace = isCompact ? 38.0 : 52.0;
-                final sideBtnH = isCompact ? 74.0 : 86.0;
+                // final sideBtnH = isCompact ? 74.0 : 86.0;
                 final playBtnH = isCompact ? 64.0 : 74.0;
                 final bottomBtnH = isCompact ? 74.0 : 84.0;
                 final titleSize = isCompact ? 44.0 : 54.0;
@@ -212,9 +213,9 @@ class _HomeScreenState extends State<HomeScreen>
                           Color(0xFF1D2F8F),
                         ],
                         shadowColor: const Color(0xFF0E174D),
-                        onPressed: () => _showLobbyPopup(
-                          'Settings',
-                          'Sound Effects & Haptics are enabled.',
+                        onPressed: () => SettingsDialog.show(
+                          context,
+                          progressStore: widget.progressStore,
                         ),
                         child: Image.asset(
                           'assets/ui/s1_04_103x111.png',
@@ -232,7 +233,8 @@ class _HomeScreenState extends State<HomeScreen>
 
                 const Spacer(flex: 2),
 
-                // Side Floating Buttons (Left: Daily Reward + Season Pass; Right: Shop)
+                /*
+                // Side Floating Buttons (Left: Daily Reward + Spin; Right: Shop)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Row(
@@ -307,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
 
                 const Spacer(flex: 2),
+                */
 
                 // Main Green 3D Glossy PLAY CTA
                 AnimatedBuilder(
@@ -375,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                           onPressed: () => _showLobbyPopup(
                             'More Games',
-                            'More LumenCode puzzle games coming soon!',
+                            'More games coming soon!',
                           ),
                         ),
                       ),
@@ -504,6 +507,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 }
 
+/*
 class _SideFeatureButton extends StatelessWidget {
   final double height;
   final String label;
@@ -560,6 +564,7 @@ class _SideFeatureButton extends StatelessWidget {
     );
   }
 }
+*/
 
 class _BottomSquareButton extends StatelessWidget {
   final double height;

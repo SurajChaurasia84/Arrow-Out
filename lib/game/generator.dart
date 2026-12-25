@@ -135,12 +135,17 @@ class LevelGenerator {
   }
 
   /// Generates a deterministic, guaranteed-solvable level using reverse construction.
-  static LevelData generate(int levelNumber) {
-    final rng = SeededRng.forLevel(levelNumber);
+  /// [levelNumber] determines grid size and dot silhouette (`validCells`).
+  /// Changing [variant] keeps the exact same dots while generating a fresh arrow layout.
+  static LevelData generate(int levelNumber, {int variant = 0}) {
+    final shapeRng = SeededRng.forLevel(levelNumber);
+    final rng = variant == 0
+        ? shapeRng
+        : SeededRng((levelNumber * 0x45D9F3B) ^ (variant * 0x9E3779B9));
     final params = _paramsForLevel(levelNumber);
     final rows = params.rows;
     final cols = params.cols;
-    final validCells = _buildShapeMask(rows, cols, levelNumber, rng);
+    final validCells = _buildShapeMask(rows, cols, levelNumber, shapeRng);
     final validList = validCells.toList(growable: false);
 
     final occupied = List.generate(rows, (_) => List.filled(cols, false));

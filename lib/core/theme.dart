@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const Color bgTopLeft = Color(0xFFFFFFFF);
@@ -53,7 +54,7 @@ class AppTheme {
         error: AppColors.error,
         onError: Colors.white,
       ),
-      textTheme: base.textTheme.apply(
+      textTheme: GoogleFonts.fredokaTextTheme(base.textTheme).apply(
         bodyColor: AppColors.navy,
         displayColor: AppColors.navy,
       ),

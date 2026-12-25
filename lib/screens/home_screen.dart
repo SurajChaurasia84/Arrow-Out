@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/progress_store.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/game_3d_button.dart';
 import '../widgets/sunburst_painter.dart';
 import 'level_map_screen.dart';
@@ -103,12 +104,31 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  Future<void> _confirmAndExit() async {
+    final exit = await ConfirmGuardDialog.show(
+      context,
+      title: 'EXIT GAME?',
+      message: 'Are you sure you want to exit Arrow Out?',
+      confirmLabel: 'EXIT',
+    );
+    if (exit) {
+      SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final stars = widget.progressStore.totalStars;
 
-    return Scaffold(
-      body: Stack(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _confirmAndExit();
+        }
+      },
+      child: Scaffold(
+        body: Stack(
         children: [
           // Radial blue gradient background (#7CE8FF center -> #1D8FE1 edges)
           Positioned.fill(
@@ -165,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen>
                           Color(0xFFD91E1E),
                         ],
                         shadowColor: const Color(0xFF7E0D0D),
-                        onPressed: () => SystemNavigator.pop(),
+                        onPressed: _confirmAndExit,
                         child: const Icon(
                           Icons.exit_to_app_rounded,
                           color: Colors.white,
@@ -440,6 +460,7 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ],
       ),
+    ),
     );
   }
 

@@ -6,9 +6,11 @@ class ProgressStore extends ChangeNotifier {
   static const String _keyStarsPrefix = 'arrowout_stars_';
 
   SharedPreferences? _prefs;
+  bool _loaded = false;
   int _currentLevel = 1;
   final Map<int, int> _stars = {};
 
+  bool get isLoaded => _loaded;
   int get currentLevel => _currentLevel;
 
   int starsFor(int level) => _stars[level] ?? 0;
@@ -27,6 +29,7 @@ class ProgressStore extends ChangeNotifier {
         }
       }
     }
+    _loaded = true;
     notifyListeners();
   }
 
@@ -42,6 +45,7 @@ class ProgressStore extends ChangeNotifier {
       _currentLevel = level + 1;
       await _prefs?.setInt(_keyCurrentLevel, _currentLevel);
     }
+    _loaded = true;
     notifyListeners();
   }
 }

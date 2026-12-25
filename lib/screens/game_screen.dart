@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../core/progress_store.dart';
 import '../core/sound_fx.dart';
@@ -10,7 +11,7 @@ import '../game/board_logic.dart';
 import '../game/board_painter.dart';
 import '../game/generator.dart';
 import '../game/models.dart';
-import '../widgets/chunky_button.dart';
+import '../widgets/game_3d_button.dart';
 import '../widgets/game_dialogs.dart';
 
 class GameScreen extends StatefulWidget {
@@ -192,9 +193,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           Navigator.of(dialogCtx).pop();
           _loadLevel(_levelNumber + 1, newVariant: true);
         },
-        onHome: () {
+        onMap: () {
           Navigator.of(dialogCtx).pop();
           Navigator.of(context).pop();
+        },
+        onHome: () {
+          Navigator.of(dialogCtx).pop();
+          Navigator.of(context).popUntil((route) => route.isFirst);
         },
       ),
     );
@@ -217,9 +222,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           Navigator.of(dialogCtx).pop();
           _loadLevel(_levelNumber, newVariant: true);
         },
-        onHome: () {
+        onMap: () {
           Navigator.of(dialogCtx).pop();
           Navigator.of(context).pop();
+        },
+        onHome: () {
+          Navigator.of(dialogCtx).pop();
+          Navigator.of(context).popUntil((route) => route.isFirst);
         },
       ),
     );
@@ -336,56 +345,57 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          ChunkyButton(
-            color: AppColors.card,
-            bottomColor: AppColors.cardEdge,
-            borderRadius: 16,
+          Game3DButton(
+            width: 48,
+            height: 48,
+            borderRadius: 15,
             depth: 4,
             padding: const EdgeInsets.all(10),
+            gradientColors: const [Color(0xFFFFFFFF), Color(0xFFE4ECFF)],
+            shadowColor: const Color(0xFFB5C7EE),
             onPressed: () => Navigator.of(context).pop(),
-            child: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.navy,
-              size: 24,
+            child: Image.asset(
+              'assets/ui/s1_76_67x77.png',
+              fit: BoxFit.contain,
             ),
           ),
           const Spacer(),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.card,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.cardEdge, width: 1.5),
-              boxShadow: [
+              border: Border.all(color: const Color(0xFF111B33), width: 2.2),
+              boxShadow: const [
                 BoxShadow(
-                  color: AppColors.navy.withValues(alpha: 0.06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  color: Color(0xFFD6E2FF),
+                  offset: Offset(0, 4),
                 ),
               ],
             ),
             child: Text(
               'LEVEL $_levelNumber',
-              style: const TextStyle(
+              style: GoogleFonts.fredoka(
                 color: AppColors.navy,
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
-                letterSpacing: 0.8,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                letterSpacing: 0.6,
               ),
             ),
           ),
           const Spacer(),
-          ChunkyButton(
-            color: AppColors.card,
-            bottomColor: AppColors.cardEdge,
-            borderRadius: 16,
+          Game3DButton(
+            width: 48,
+            height: 48,
+            borderRadius: 15,
             depth: 4,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
+            gradientColors: const [Color(0xFFFFFFFF), Color(0xFFE4ECFF)],
+            shadowColor: const Color(0xFFB5C7EE),
             onPressed: () => _loadLevel(_levelNumber, newVariant: true),
-            child: const Icon(
-              Icons.refresh_rounded,
-              color: AppColors.navy,
-              size: 24,
+            child: Image.asset(
+              'assets/ui/s2_08_130x116.png',
+              fit: BoxFit.contain,
             ),
           ),
         ],
@@ -421,25 +431,34 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          ChunkyButton(
-            color: AppColors.navy,
-            bottomColor: AppColors.navyDark,
-            borderRadius: 18,
+          Game3DButton(
+            borderRadius: 20,
             depth: 5,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+            gradientColors: const [Color(0xFF4263EB), Color(0xFF1D2F8F)],
+            shadowColor: const Color(0xFF0E174D),
             onPressed: _triggerHint,
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.lightbulb_rounded, color: AppColors.starGold, size: 22),
-                SizedBox(width: 8),
+                const Icon(
+                  Icons.lightbulb_rounded,
+                  color: AppColors.starGold,
+                  size: 24,
+                ),
+                const SizedBox(width: 8),
                 Text(
                   'HINT',
-                  style: TextStyle(
+                  style: GoogleFonts.luckiestGuy(
                     color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                    letterSpacing: 0.7,
+                    fontSize: 18,
+                    letterSpacing: 1.0,
+                    shadows: const [
+                      Shadow(
+                        color: Color(0xFF0E174D),
+                        offset: Offset(0, 1.5),
+                      ),
+                    ],
                   ),
                 ),
               ],

@@ -371,6 +371,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       child: Row(
         children: [
           Game3DButton(
+            key: const Key('game_back_button'),
             width: 48,
             height: 48,
             borderRadius: 15,

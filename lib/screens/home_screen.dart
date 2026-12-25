@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/progress_store.dart';
 import '../widgets/confirm_dialog.dart';
@@ -70,39 +72,49 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  void _showLobbyPopup(String title, String message) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Color(0xFF111B33), width: 2.5),
+  static const String _playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.lumencode.arrowout';
+  static const String _moreGamesUrl =
+      'https://play.google.com/store/apps/developer?id=Lumen Code';
+  static const String _privacyPolicyUrl =
+      'https://docs.google.com/document/d/120lv8T_jyYuPhGFwfqg75aTQYHaYHy2b0SWjwqkNN2U';
+
+  Future<void> _openExternalUrl(String url) async {
+    try {
+      final uri = Uri.parse(url);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open link')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open link')),
+        );
+      }
+    }
+  }
+
+  Future<void> _shareApp() async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: 'Check out Arrow Out Puzzle! $_playStoreUrl',
+          subject: 'Arrow Out Puzzle',
         ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF111B33),
-          ),
-        ),
-        content: Text(
-          message,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF475569),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
-              'OK',
-              style: TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ),
-        ],
-      ),
-    );
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to open share sheet')),
+        );
+      }
+    }
   }
 
   Future<void> _confirmAndExit() async {
@@ -359,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen>
                       Expanded(
                         child: _BottomSquareButton(
                           height: bottomBtnH,
-                          label: 'MORE\nGAMES',
+                          label: 'MORE',
                           gradientColors: const [
                             Color(0xFF33A3FF),
                             Color(0xFF1154D6),
@@ -376,10 +388,7 @@ class _HomeScreenState extends State<HomeScreen>
                               ),
                             ],
                           ),
-                          onPressed: () => _showLobbyPopup(
-                            'More Games',
-                            'More games coming soon!',
-                          ),
+                          onPressed: () => _openExternalUrl(_moreGamesUrl),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -403,10 +412,7 @@ class _HomeScreenState extends State<HomeScreen>
                               ),
                             ],
                           ),
-                          onPressed: () => _showLobbyPopup(
-                            'Rate Us',
-                            'Enjoying Arrow Out? Leave us a 5-star rating!',
-                          ),
+                          onPressed: () => _openExternalUrl(_playStoreUrl),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -425,10 +431,7 @@ class _HomeScreenState extends State<HomeScreen>
                             height: 32,
                             fit: BoxFit.contain,
                           ),
-                          onPressed: () => _showLobbyPopup(
-                            'Privacy Policy',
-                            'All game progress is stored locally on your device.',
-                          ),
+                          onPressed: () => _openExternalUrl(_privacyPolicyUrl),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -447,10 +450,7 @@ class _HomeScreenState extends State<HomeScreen>
                             height: 30,
                             fit: BoxFit.contain,
                           ),
-                          onPressed: () => _showLobbyPopup(
-                            'Share',
-                            'Invite your friends to play Arrow Out Puzzle!',
-                          ),
+                          onPressed: _shareApp,
                         ),
                       ),
                     ],

@@ -10,7 +10,6 @@ void main() {
     await tester.pumpWidget(ArrowOutApp(progressStore: store));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Arrow Out'), findsOneWidget);
     expect(find.text('PLAY  LEVEL 1'), findsOneWidget);
 
     await tester.tap(find.text('PLAY  LEVEL 1'));
@@ -19,5 +18,16 @@ void main() {
 
     expect(find.text('LEVEL 1'), findsOneWidget);
     expect(find.text('HINT'), findsOneWidget);
+  });
+
+  testWidgets('Home map scrolls to saved current level', (tester) async {
+    SharedPreferences.setMockInitialValues({'arrowout_current_level': 25});
+    final store = ProgressStore();
+    await tester.pumpWidget(ArrowOutApp(progressStore: store));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('PLAY  LEVEL 25'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
   });
 }

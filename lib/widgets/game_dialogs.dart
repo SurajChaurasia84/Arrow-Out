@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme.dart';
-import 'chunky_button.dart';
 import 'confetti_overlay.dart';
+import 'game_3d_button.dart';
 
 class WinDialog extends StatefulWidget {
   final int levelNumber;
   final int stars;
   final VoidCallback onNextLevel;
+  final VoidCallback onMap;
   final VoidCallback onHome;
 
   const WinDialog({
@@ -15,6 +17,7 @@ class WinDialog extends StatefulWidget {
     required this.levelNumber,
     required this.stars,
     required this.onNextLevel,
+    required this.onMap,
     required this.onHome,
   });
 
@@ -52,130 +55,22 @@ class _WinDialogState extends State<WinDialog>
               parent: _controller,
               curve: const Interval(0.0, 0.45, curve: Curves.easeOutBack),
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                width: 310,
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: AppColors.cardEdge, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.navy.withValues(alpha: 0.18),
-                      blurRadius: 28,
-                      offset: const Offset(0, 14),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.orange.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        'LEVEL ${widget.levelNumber}',
-                        style: const TextStyle(
-                          color: AppColors.orange,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Level Cleared!',
-                      style: TextStyle(
-                        color: AppColors.navy,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, _) {
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(3, (i) {
-                            final earned = i < widget.stars;
-                            final start = 0.25 + i * 0.18;
-                            final end = (start + 0.32).clamp(0.0, 1.0);
-                            final t = ((_controller.value - start) /
-                                    (end - start))
-                                .clamp(0.0, 1.0);
-                            final pop = earned
-                                ? Curves.easeOutBack.transform(t)
-                                : 1.0;
-
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: Transform.scale(
-                                scale: earned ? pop : 1.0,
-                                child: Icon(
-                                  Icons.star_rounded,
-                                  size: i == 1 ? 56 : 46,
-                                  color: earned
-                                      ? AppColors.starGold
-                                      : AppColors.starEmpty,
-                                ),
-                              ),
-                            );
-                          }),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 26),
-                    ChunkyButton(
-                      width: double.infinity,
-                      color: AppColors.orange,
-                      bottomColor: AppColors.orangeDark,
-                      onPressed: widget.onNextLevel,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'NEXT LEVEL',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 17,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: widget.onHome,
-                      child: const Text(
-                        'Back to Map',
-                        style: TextStyle(
-                          color: AppColors.navyMuted,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                return _ResultDialogCard(
+                  title: 'LEVEL CLEARED!',
+                  subtitle: 'Level ${widget.levelNumber}',
+                  starsEarned: widget.stars,
+                  starAnimProgress: _controller.value,
+                  primaryLabel: 'NEXT LEVEL',
+                  primaryGradient: const [Color(0xFF8EF022), Color(0xFF2CB500)],
+                  primaryShadow: const Color(0xFF176600),
+                  onPrimary: widget.onNextLevel,
+                  onHome: widget.onHome,
+                  onMap: widget.onMap,
+                );
+              },
             ),
           ),
         ),
@@ -187,108 +82,276 @@ class _WinDialogState extends State<WinDialog>
 class RetryDialog extends StatelessWidget {
   final int levelNumber;
   final VoidCallback onRetry;
+  final VoidCallback onMap;
   final VoidCallback onHome;
 
   const RetryDialog({
     super.key,
     required this.levelNumber,
     required this.onRetry,
+    required this.onMap,
     required this.onHome,
   });
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: 300,
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: AppColors.cardEdge, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.navy.withValues(alpha: 0.18),
-                blurRadius: 28,
-                offset: const Offset(0, 14),
-              ),
-            ],
+      child: _ResultDialogCard(
+        title: 'OUT OF HEARTS!',
+        subtitle: 'Level $levelNumber',
+        starsEarned: 0,
+        starAnimProgress: 1.0,
+        primaryLabel: 'TRY AGAIN',
+        primaryGradient: const [Color(0xFFFF6D3B), Color(0xFFD63D1C)],
+        primaryShadow: const Color(0xFF8C2109),
+        onPrimary: onRetry,
+        onHome: onHome,
+        onMap: onMap,
+      ),
+    );
+  }
+}
+
+class _ResultDialogCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final int starsEarned;
+  final double starAnimProgress;
+  final String primaryLabel;
+  final List<Color> primaryGradient;
+  final Color primaryShadow;
+  final VoidCallback onPrimary;
+  final VoidCallback onHome;
+  final VoidCallback onMap;
+
+  const _ResultDialogCard({
+    required this.title,
+    required this.subtitle,
+    required this.starsEarned,
+    required this.starAnimProgress,
+    required this.primaryLabel,
+    required this.primaryGradient,
+    required this.primaryShadow,
+    required this.onPrimary,
+    required this.onHome,
+    required this.onMap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        width: 316,
+        padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+        decoration: BoxDecoration(
+          image: const DecorationImage(
+            image: AssetImage('assets/ui/s1_56_242x301.png'),
+            fit: BoxFit.fill,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.heart_broken_rounded,
-                  color: AppColors.error,
-                  size: 36,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.30),
+              blurRadius: 24,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.luckiestGuy(
+                color: Colors.white,
+                fontSize: 26,
+                letterSpacing: 0.8,
+                shadows: const [
+                  Shadow(
+                    color: Color(0xFF1E3A6D),
+                    offset: Offset(0, 2),
+                    blurRadius: 2,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: GoogleFonts.fredoka(
+                color: AppColors.navyMuted,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _CurvedStarsRow(
+              starsEarned: starsEarned,
+              animProgress: starAnimProgress,
+            ),
+            const SizedBox(height: 22),
+            Game3DButton(
+              width: 205,
+              height: 48,
+              borderRadius: 18,
+              depth: 4,
+              padding: EdgeInsets.zero,
+              gradientColors: primaryGradient,
+              shadowColor: primaryShadow,
+              onPressed: onPrimary,
+              child: Text(
+                primaryLabel,
+                style: GoogleFonts.luckiestGuy(
+                  color: Colors.white,
+                  fontSize: 18,
+                  letterSpacing: 1.0,
                 ),
               ),
-              const SizedBox(height: 14),
-              const Text(
-                'Out of Hearts!',
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
+            ),
+            const SizedBox(height: 12),
+            _HomeAndMapRow(onHome: onHome, onMap: onMap),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CurvedStarsRow extends StatelessWidget {
+  final int starsEarned;
+  final double animProgress;
+
+  const _CurvedStarsRow({
+    required this.starsEarned,
+    required this.animProgress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 76,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: List.generate(3, (i) {
+          final isCenter = i == 1;
+          final earned = i < starsEarned;
+          final start = 0.25 + i * 0.18;
+          final end = (start + 0.32).clamp(0.0, 1.0);
+          final t = ((animProgress - start) / (end - start)).clamp(0.0, 1.0);
+          final pop = earned ? Curves.easeOutBack.transform(t) : 1.0;
+
+          final yOffset = isCenter ? -6.0 : 8.0;
+          final angle = i == 0 ? -0.22 : (i == 2 ? 0.22 : 0.0);
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Transform.translate(
+              offset: Offset(0, yOffset),
+              child: Transform.rotate(
+                angle: angle,
+                child: Transform.scale(
+                  scale: pop,
+                  child: Icon(
+                    Icons.star_rounded,
+                    size: isCenter ? 64 : 46,
+                    color: earned
+                        ? AppColors.starGold
+                        : const Color(0xFFA2BCE3),
+                    shadows: earned
+                        ? const [
+                            Shadow(
+                              color: Color(0xFF9E5A00),
+                              offset: Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Level $levelNumber',
-                style: const TextStyle(
-                  color: AppColors.navyMuted,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _HomeAndMapRow extends StatelessWidget {
+  final VoidCallback onHome;
+  final VoidCallback onMap;
+
+  const _HomeAndMapRow({required this.onHome, required this.onMap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Game3DButton(
+            height: 48,
+            borderRadius: 16,
+            depth: 4,
+            padding: EdgeInsets.zero,
+            gradientColors: const [Color(0xFFFFFFFF), Color(0xFFE4ECFF)],
+            shadowColor: const Color(0xFFB5C7EE),
+            onPressed: onHome,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/ui/s1_02_136x126.png',
+                  width: 22,
+                  height: 22,
+                  fit: BoxFit.contain,
                 ),
-              ),
-              const SizedBox(height: 22),
-              ChunkyButton(
-                width: double.infinity,
-                color: AppColors.orange,
-                bottomColor: AppColors.orangeDark,
-                onPressed: onRetry,
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
-                    SizedBox(width: 8),
-                    Text(
-                      'TRY AGAIN',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 17,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: onHome,
-                child: const Text(
-                  'Back to Map',
-                  style: TextStyle(
-                    color: AppColors.navyMuted,
+                const SizedBox(width: 6),
+                Text(
+                  'HOME',
+                  style: GoogleFonts.fredoka(
+                    color: AppColors.navy,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Game3DButton(
+            height: 48,
+            borderRadius: 16,
+            depth: 4,
+            padding: EdgeInsets.zero,
+            gradientColors: const [Color(0xFFFFDF38), Color(0xFFFF930F)],
+            shadowColor: const Color(0xFF9C4E00),
+            onPressed: onMap,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/ui/s2_15_130x92.png',
+                  width: 24,
+                  height: 24,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'MAP',
+                  style: GoogleFonts.fredoka(
+                    color: AppColors.navy,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

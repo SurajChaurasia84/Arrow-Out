@@ -143,7 +143,7 @@ class _ResultDialogCard extends StatelessWidget {
       color: Colors.transparent,
       child: Container(
         width: 316,
-        padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+        padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
         decoration: BoxDecoration(
           image: const DecorationImage(
             image: AssetImage('assets/ui/s1_56_242x301.png'),
@@ -176,7 +176,7 @@ class _ResultDialogCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 16),
             Text(
               subtitle,
               style: GoogleFonts.fredoka(

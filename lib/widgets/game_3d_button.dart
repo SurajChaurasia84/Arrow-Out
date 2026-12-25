@@ -51,16 +51,20 @@ class _Game3DButtonState extends State<Game3DButton> {
     final enabled = widget.onPressed != null;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTapDown: (_) {
         if (enabled) {
           HapticFeedback.lightImpact();
           _setPressed(true);
         }
       },
-      onTapUp: (_) {
-        _setPressed(false);
-        if (enabled) widget.onPressed?.call();
-      },
+      onTap: enabled
+          ? () {
+              _setPressed(false);
+              widget.onPressed?.call();
+            }
+          : null,
+      onTapUp: (_) => _setPressed(false),
       onTapCancel: () => _setPressed(false),
       child: AnimatedScale(
         scale: _pressed ? 0.92 : 1.0,

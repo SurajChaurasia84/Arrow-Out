@@ -13,6 +13,8 @@ class ProgressStore extends ChangeNotifier {
   bool get isLoaded => _loaded;
   int get currentLevel => _currentLevel;
 
+  int get totalStars => _stars.values.fold(0, (sum, s) => sum + s);
+
   int starsFor(int level) => _stars[level] ?? 0;
 
   Future<void> load() async {

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const Color bgTopLeft = Color(0xFFFFFFFF);
@@ -38,6 +37,44 @@ class AppColors {
   );
 }
 
+class AppFonts {
+  static TextStyle luckiestGuy({
+    Color? color,
+    double? fontSize,
+    double? letterSpacing,
+    double? height,
+    List<Shadow>? shadows,
+    Paint? foreground,
+  }) =>
+      TextStyle(
+        fontFamily: 'LuckiestGuy',
+        color: color,
+        fontSize: fontSize,
+        letterSpacing: letterSpacing,
+        height: height,
+        shadows: shadows,
+        foreground: foreground,
+      );
+
+  static TextStyle fredoka({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? letterSpacing,
+    double? height,
+    List<Shadow>? shadows,
+  }) =>
+      TextStyle(
+        fontFamily: 'Fredoka',
+        color: color,
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        letterSpacing: letterSpacing,
+        height: height,
+        shadows: shadows,
+      );
+}
+
 class AppTheme {
   static ThemeData get light {
     final base = ThemeData.light(useMaterial3: true);
@@ -54,7 +91,8 @@ class AppTheme {
         error: AppColors.error,
         onError: Colors.white,
       ),
-      textTheme: GoogleFonts.fredokaTextTheme(base.textTheme).apply(
+      textTheme: base.textTheme.apply(
+        fontFamily: 'Fredoka',
         bodyColor: AppColors.navy,
         displayColor: AppColors.navy,
       ),

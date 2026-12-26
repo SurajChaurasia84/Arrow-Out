@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/progress_store.dart';
+import '../core/theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/game_3d_button.dart';
 import '../widgets/settings_dialog.dart';
@@ -344,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen>
                     onPressed: _openLevelMap,
                     child: Text(
                       'PLAY',
-                      style: GoogleFonts.luckiestGuy(
+                      style: AppFonts.luckiestGuy(
                         fontSize: isCompact ? 33 : 38,
                         color: Colors.white,
                         letterSpacing: 2.0,
@@ -737,7 +737,7 @@ class _OutlinedGradientText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = GoogleFonts.luckiestGuy(
+    final baseStyle = AppFonts.luckiestGuy(
       fontSize: fontSize,
       height: 1.0,
       letterSpacing: 1.5,

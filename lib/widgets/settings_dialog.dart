@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/progress_store.dart';
 import '../core/theme.dart';
@@ -58,7 +57,7 @@ class SettingsDialog extends StatelessWidget {
                   Text(
                     'SETTINGS',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.luckiestGuy(
+                    style: AppFonts.luckiestGuy(
                       color: Colors.white,
                       fontSize: 25,
                       letterSpacing: 0.9,
@@ -90,7 +89,7 @@ class SettingsDialog extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'Sound Effects',
-                            style: GoogleFonts.fredoka(
+                            style: AppFonts.fredoka(
                               color: AppColors.navy,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -120,7 +119,7 @@ class SettingsDialog extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       'DONE',
-                      style: GoogleFonts.luckiestGuy(
+                      style: AppFonts.luckiestGuy(
                         color: Colors.white,
                         fontSize: 19,
                         letterSpacing: 1.0,

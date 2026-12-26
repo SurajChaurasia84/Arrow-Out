@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme.dart';
 import 'confetti_overlay.dart';
@@ -163,7 +162,7 @@ class _ResultDialogCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.luckiestGuy(
+              style: AppFonts.luckiestGuy(
                 color: Colors.white,
                 fontSize: 26,
                 letterSpacing: 0.8,
@@ -179,7 +178,7 @@ class _ResultDialogCard extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               subtitle,
-              style: GoogleFonts.fredoka(
+              style: AppFonts.fredoka(
                 color: AppColors.navyMuted,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -202,7 +201,7 @@ class _ResultDialogCard extends StatelessWidget {
               onPressed: onPrimary,
               child: Text(
                 primaryLabel,
-                style: GoogleFonts.luckiestGuy(
+                style: AppFonts.luckiestGuy(
                   color: Colors.white,
                   fontSize: 18,
                   letterSpacing: 1.0,
@@ -309,7 +308,7 @@ class _HomeAndMapRow extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'HOME',
-                  style: GoogleFonts.fredoka(
+                  style: AppFonts.fredoka(
                     color: AppColors.navy,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
@@ -341,7 +340,7 @@ class _HomeAndMapRow extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'MAP',
-                  style: GoogleFonts.fredoka(
+                  style: AppFonts.fredoka(
                     color: AppColors.navy,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,

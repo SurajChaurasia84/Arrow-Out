@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme.dart';
 import 'game_3d_button.dart';
@@ -71,7 +70,7 @@ class ConfirmGuardDialog extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.luckiestGuy(
+                style: AppFonts.luckiestGuy(
                   color: Colors.white,
                   fontSize: 24,
                   letterSpacing: 0.8,
@@ -88,7 +87,7 @@ class ConfirmGuardDialog extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.fredoka(
+                style: AppFonts.fredoka(
                   color: AppColors.navy,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -111,7 +110,7 @@ class ConfirmGuardDialog extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(false),
                       child: Text(
                         cancelLabel,
-                        style: GoogleFonts.luckiestGuy(
+                        style: AppFonts.luckiestGuy(
                           color: Colors.white,
                           fontSize: 17,
                           letterSpacing: 0.8,
@@ -134,7 +133,7 @@ class ConfirmGuardDialog extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(true),
                       child: Text(
                         confirmLabel,
-                        style: GoogleFonts.luckiestGuy(
+                        style: AppFonts.luckiestGuy(
                           color: Colors.white,
                           fontSize: 17,
                           letterSpacing: 0.8,

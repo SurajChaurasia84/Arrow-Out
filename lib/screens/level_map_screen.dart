@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/progress_store.dart';
 import '../core/theme.dart';
@@ -197,7 +196,7 @@ class _LevelMapScreenState extends State<LevelMapScreen>
                     onPressed: () => _scrollToCurrent(animate: true),
                     child: Text(
                       'LVL $currentLevel',
-                      style: GoogleFonts.fredoka(
+                      style: AppFonts.fredoka(
                         color: const Color(0xFF111B33),
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
@@ -410,7 +409,7 @@ class _LevelPathRow extends StatelessWidget {
             else
               Text(
                 '$level',
-                style: GoogleFonts.luckiestGuy(
+                style: AppFonts.luckiestGuy(
                   color: textColor,
                   fontSize: isCurrent ? 27 : 21,
                   shadows: [
@@ -538,7 +537,7 @@ class _PlayLevelSpriteButtonState extends State<_PlayLevelSpriteButton> {
           alignment: Alignment.center,
           child: Text(
             'PLAY LEVEL ${widget.level}',
-            style: GoogleFonts.luckiestGuy(
+            style: AppFonts.luckiestGuy(
               color: Colors.white,
               fontSize: 23,
               letterSpacing: 1.2,

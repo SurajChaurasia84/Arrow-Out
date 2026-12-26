@@ -536,32 +536,20 @@ class _PlayLevelSpriteButtonState extends State<_PlayLevelSpriteButton> {
             ],
           ),
           alignment: Alignment.center,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Image.asset(
-              //   'assets/ui/s1_64_75x47.png',
-              //   width: 28,
-              //   height: 28,
-              //   fit: BoxFit.contain,
-              // ),
-              const SizedBox(width: 10),
-              Text(
-                'PLAY LEVEL ${widget.level}',
-                style: GoogleFonts.luckiestGuy(
-                  color: Colors.white,
-                  fontSize: 23,
-                  letterSpacing: 1.2,
-                  shadows: const [
-                    Shadow(
-                      color: Color(0xFF0E4D00),
-                      offset: Offset(0, 2.5),
-                      blurRadius: 1,
-                    ),
-                  ],
+          child: Text(
+            'PLAY LEVEL ${widget.level}',
+            style: GoogleFonts.luckiestGuy(
+              color: Colors.white,
+              fontSize: 23,
+              letterSpacing: 1.2,
+              shadows: const [
+                Shadow(
+                  color: Color(0xFF0E4D00),
+                  offset: Offset(0, 2.5),
+                  blurRadius: 1,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

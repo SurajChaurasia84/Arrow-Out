@@ -63,7 +63,6 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/play_store_light_512.png
     - assets/ui/
     - assets/sfx/escape.wav
     - assets/sfx/blocked.wav

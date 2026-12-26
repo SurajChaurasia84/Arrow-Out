@@ -2,13 +2,9 @@ import 'package:arrowout/core/progress_store.dart';
 import 'package:arrowout/main.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
 
   testWidgets('Lobby home screen renders and navigates to Level Map & Level 1',
       (tester) async {

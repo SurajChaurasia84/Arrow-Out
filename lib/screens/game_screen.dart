@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/progress_store.dart';
 import '../core/sound_fx.dart';
@@ -401,7 +400,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             ),
             child: Text(
               'LEVEL $_levelNumber',
-              style: GoogleFonts.fredoka(
+              style: AppFonts.fredoka(
                 color: AppColors.navy,
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
@@ -475,7 +474,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 const SizedBox(width: 8),
                 Text(
                   'HINT',
-                  style: GoogleFonts.luckiestGuy(
+                  style: AppFonts.luckiestGuy(
                     color: Colors.white,
                     fontSize: 18,
                     letterSpacing: 1.0,

@@ -26,9 +26,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('PLAY  LEVEL 1'), findsOneWidget);
+    expect(find.text('PLAY LEVEL 1'), findsOneWidget);
 
-    await tester.tap(find.text('PLAY  LEVEL 1'));
+    await tester.tap(find.text('PLAY LEVEL 1'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 350));
@@ -58,7 +58,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
 
-    expect(find.text('PLAY  LEVEL 25'), findsOneWidget);
+    expect(find.text('PLAY LEVEL 25'), findsOneWidget);
     expect(find.text('25'), findsOneWidget);
   });
 

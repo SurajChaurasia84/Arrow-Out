@@ -770,14 +770,14 @@ class _OutlinedGradientText extends StatelessWidget {
               ..color = const Color(0xFF10204A),
           ),
         ),
-        // Gradient fill
-        ShaderMask(
-          shaderCallback: (bounds) => gradient.createShader(
-            Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-          ),
-          child: Text(
-            text,
-            style: baseStyle.copyWith(color: Colors.white),
+        // Gradient fill directly via Paint shader (avoids GPU saveLayer overhead)
+        Text(
+          text,
+          style: baseStyle.copyWith(
+            foreground: Paint()
+              ..shader = gradient.createShader(
+                Rect.fromLTWH(0, 0, fontSize * text.length * 0.65, fontSize),
+              ),
           ),
         ),
       ],

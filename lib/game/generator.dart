@@ -13,7 +13,6 @@ enum _BoardShape {
 class _LevelParams {
   final int rows;
   final int cols;
-  final int targetArrows;
   final int minLength;
   final int maxLength;
   final double bendProbability;
@@ -22,7 +21,6 @@ class _LevelParams {
   const _LevelParams({
     required this.rows,
     required this.cols,
-    required this.targetArrows,
     required this.minLength,
     required this.maxLength,
     required this.bendProbability,
@@ -43,7 +41,7 @@ class LevelGenerator {
       rows = 7;
       cols = 6;
     } else if (l <= 12) {
-      rows = 9;
+      rows = 10;
       cols = 8;
     } else if (l <= 30) {
       rows = 12;
@@ -63,20 +61,14 @@ class LevelGenerator {
     }
 
     final t = ((l - 1) / 999.0).clamp(0.0, 1.0);
-    final totalCells = rows * cols;
-    final maxPossibleArrows = (totalCells * 0.42).floor();
-    final baseArrows = (4 + (l * 0.85).floor()).clamp(4, maxPossibleArrows);
-    final targetArrows = l == 1 ? 5 : baseArrows;
-
-    final minLength = l <= 4 ? 2 : 3;
-    final maxLength = (5 + (t * 13.0).round()).clamp(minLength + 2, 18);
-    final bendProbability = (0.30 + t * 0.50).clamp(0.30, 0.80);
-    final blockBias = (0.35 + t * 0.50).clamp(0.35, 0.85);
+    final minLength = l <= 2 ? 2 : (l <= 8 ? 3 : 4);
+    final maxLength = (5 + (t * 14.0).round()).clamp(minLength + 2, 19);
+    final bendProbability = (0.35 + t * 0.48).clamp(0.35, 0.83);
+    final blockBias = (0.45 + t * 0.45).clamp(0.45, 0.90);
 
     return _LevelParams(
       rows: rows,
       cols: cols,
-      targetArrows: targetArrows,
       minLength: minLength,
       maxLength: maxLength,
       bendProbability: bendProbability,
@@ -108,8 +100,8 @@ class LevelGenerator {
 
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        final nr = (r - centerR) / halfR; // -1..1
-        final nc = (c - centerC) / halfC; // -1..1
+        final nr = (r - centerR) / halfR;
+        final nc = (c - centerC) / halfC;
         final include = switch (shape) {
           _BoardShape.rectangle => true,
           _BoardShape.cutCorners => (nr.abs() + nc.abs()) <= 1.55,
@@ -124,7 +116,6 @@ class LevelGenerator {
       }
     }
 
-    // Safety: if a shape mask is too small, fall back to full rectangle.
     if (valid.length < 12) {
       return {
         for (var r = 0; r < rows; r++)
@@ -185,113 +176,155 @@ class LevelGenerator {
       return pts;
     }
 
-    final allDirs = Direction.values;
-    var consecutiveMisses = 0;
+    const allDirs = Direction.values;
 
-    for (var attemptArrow = 0;
-        attemptArrow < params.targetArrows && consecutiveMisses < 4;
-        attemptArrow++) {
-      ArrowPiece? placed;
-      final maxTries = (validList.length).clamp(35, 110);
+    ArrowPiece? tryBuildArrowAt(
+      GridPoint head, {
+      required int minLen,
+      required int maxLen,
+    }) {
+      if (occupied[head.row][head.col]) return null;
 
+      final dirs = List<Direction>.from(allDirs);
+      rng.shuffle(dirs);
+
+      for (final headDir in dirs) {
+        if (!isRayClear(head, headDir)) continue;
+
+        final forbiddenRay = rayPoints(head, headDir);
+        final targetLen = rng.range(minLen, maxLen);
+
+        final backDir0 = headDir.opposite;
+        final neck = head.step(backDir0);
+        if (!isPlayableEmpty(neck.row, neck.col) ||
+            forbiddenRay.contains(neck)) {
+          continue;
+        }
+
+        final reversedCells = <GridPoint>[head, neck];
+        final selfSet = <GridPoint>{head, neck};
+        var currentDir = backDir0;
+
+        while (reversedCells.length < targetLen) {
+          final current = reversedCells.last;
+          final candidateDirs = <Direction>[];
+
+          final tryBendFirst = rng.nextBool(params.bendProbability);
+          final turns = <Direction>[
+            for (final d in allDirs)
+              if (d != currentDir && d != currentDir.opposite) d,
+          ];
+          rng.shuffle(turns);
+
+          if (tryBendFirst) {
+            candidateDirs.addAll(turns);
+            candidateDirs.add(currentDir);
+          } else {
+            candidateDirs.add(currentDir);
+            candidateDirs.addAll(turns);
+          }
+
+          GridPoint? nextCell;
+          Direction? chosenDir;
+          for (final d in candidateDirs) {
+            final cand = current.step(d);
+            if (isPlayableEmpty(cand.row, cand.col) &&
+                !selfSet.contains(cand) &&
+                !forbiddenRay.contains(cand)) {
+              nextCell = cand;
+              chosenDir = d;
+              break;
+            }
+          }
+
+          if (nextCell == null || chosenDir == null) break;
+          reversedCells.add(nextCell);
+          selfSet.add(nextCell);
+          currentDir = chosenDir;
+        }
+
+        if (reversedCells.length >= minLen) {
+          final cells = reversedCells.reversed.toList(growable: false);
+          return ArrowPiece(
+            id: arrows.length,
+            cells: cells,
+            headDirection: headDir,
+            styleIndex: 0,
+          );
+        }
+      }
+      return null;
+    }
+
+    void commitArrow(ArrowPiece arrow) {
+      arrows.add(arrow);
+      for (final c in arrow.cells) {
+        occupied[c.row][c.col] = true;
+      }
+      rayCells.addAll(rayPoints(arrow.head, arrow.headDirection));
+    }
+
+    // Pass 1: Place long, winding, blocking arrows to build deep dependency chains.
+    final coreAttempts = (validList.length * 0.45).round().clamp(12, 120);
+    var misses = 0;
+    for (var i = 0; i < coreAttempts && misses < 6; i++) {
       final availableRayCells = rayCells
           .where((p) => !occupied[p.row][p.col])
           .toList(growable: false);
 
-      for (var t = 0; t < maxTries; t++) {
-        final GridPoint head;
-        if (availableRayCells.isNotEmpty && rng.nextBool(params.blockBias)) {
-          head = availableRayCells[rng.nextInt(availableRayCells.length)];
-        } else {
-          head = validList[rng.nextInt(validList.length)];
-        }
-
-        if (occupied[head.row][head.col]) continue;
-
-        final dirs = List<Direction>.from(allDirs);
-        rng.shuffle(dirs);
-
-        for (final headDir in dirs) {
-          if (!isRayClear(head, headDir)) continue;
-
-          final forbiddenRay = rayPoints(head, headDir);
-          final targetLen = rng.range(params.minLength, params.maxLength);
-
-          final backDir0 = headDir.opposite;
-          final neck = head.step(backDir0);
-          if (!isPlayableEmpty(neck.row, neck.col) ||
-              forbiddenRay.contains(neck)) {
-            continue;
-          }
-
-          final reversedCells = <GridPoint>[head, neck];
-          final selfSet = <GridPoint>{head, neck};
-          var currentDir = backDir0;
-
-          while (reversedCells.length < targetLen) {
-            final current = reversedCells.last;
-            final candidateDirs = <Direction>[];
-
-            final tryBendFirst = rng.nextBool(params.bendProbability);
-            final turns = <Direction>[
-              for (final d in allDirs)
-                if (d != currentDir && d != currentDir.opposite) d,
-            ];
-            rng.shuffle(turns);
-
-            if (tryBendFirst) {
-              candidateDirs.addAll(turns);
-              candidateDirs.add(currentDir);
-            } else {
-              candidateDirs.add(currentDir);
-              candidateDirs.addAll(turns);
-            }
-
-            GridPoint? nextCell;
-            Direction? chosenDir;
-            for (final d in candidateDirs) {
-              final cand = current.step(d);
-              if (isPlayableEmpty(cand.row, cand.col) &&
-                  !selfSet.contains(cand) &&
-                  !forbiddenRay.contains(cand)) {
-                nextCell = cand;
-                chosenDir = d;
-                break;
-              }
-            }
-
-            if (nextCell == null || chosenDir == null) break;
-            reversedCells.add(nextCell);
-            selfSet.add(nextCell);
-            currentDir = chosenDir;
-          }
-
-          if (reversedCells.length >= 2) {
-            final cells = reversedCells.reversed.toList(growable: false);
-            placed = ArrowPiece(
-              id: arrows.length,
-              cells: cells,
-              headDirection: headDir,
-              styleIndex: 0,
-            );
-            break;
-          }
-        }
-
-        if (placed != null) break;
+      final GridPoint head;
+      if (availableRayCells.isNotEmpty && rng.nextBool(params.blockBias)) {
+        head = availableRayCells[rng.nextInt(availableRayCells.length)];
+      } else {
+        head = validList[rng.nextInt(validList.length)];
       }
 
+      final placed = tryBuildArrowAt(
+        head,
+        minLen: params.minLength,
+        maxLen: params.maxLength,
+      );
       if (placed == null) {
-        consecutiveMisses++;
-        continue;
+        misses++;
+      } else {
+        misses = 0;
+        commitArrow(placed);
+      }
+    }
+
+    // Pass 2: Full-board packing — scan remaining empty dots (prioritizing
+    // blocking cells first) so almost every dot on the board is covered.
+    for (var pass = 0; pass < 2; pass++) {
+      var placedAny = false;
+      final remainingRay = <GridPoint>[];
+      final remainingOther = <GridPoint>[];
+
+      for (final pt in validList) {
+        if (occupied[pt.row][pt.col]) continue;
+        if (rayCells.contains(pt)) {
+          remainingRay.add(pt);
+        } else {
+          remainingOther.add(pt);
+        }
       }
 
-      consecutiveMisses = 0;
-      arrows.add(placed);
-      for (final c in placed.cells) {
-        occupied[c.row][c.col] = true;
+      rng.shuffle(remainingRay);
+      rng.shuffle(remainingOther);
+
+      for (final pt in [...remainingRay, ...remainingOther]) {
+        if (occupied[pt.row][pt.col]) continue;
+        final placed = tryBuildArrowAt(
+          pt,
+          minLen: 2,
+          maxLen: params.maxLength,
+        );
+        if (placed != null) {
+          commitArrow(placed);
+          placedAny = true;
+        }
       }
-      rayCells.addAll(rayPoints(placed.head, placed.headDirection));
+
+      if (!placedAny) break;
     }
 
     // Fallback guarantee: always return at least 2 valid arrows.
